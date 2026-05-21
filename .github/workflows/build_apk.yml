@@ -29,8 +29,8 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Build APK debug
-        run: flutter build apk --debug
+      - name: Build APK debug (split per ABI)
+        run: flutter build apk --debug --split-per-abi
 
       - name: Send APK to Telegram
         if: success()
@@ -38,11 +38,11 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          APK_PATH="build/app/outputs/flutter-apk/app-debug.apk"
+          APK_PATH="build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk"
           BRANCH="${GITHUB_REF_NAME}"
           SHORT_SHA="${GITHUB_SHA::7}"
           curl -f \
             -F "chat_id=${CHAT_ID}" \
             -F "document=@${APK_PATH}" \
-            -F "caption=APK debug dari branch: ${BRANCH} (${SHORT_SHA})" \
+            -F "caption=APK debug (arm64) dari branch: ${BRANCH} (${SHORT_SHA})" \
             "https://api.telegram.org/bot${TOKEN}/sendDocument"
