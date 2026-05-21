@@ -10,11 +10,13 @@ class AboutPage extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('About'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Center(
               child: Icon(
                 Icons.smart_toy_outlined,
@@ -105,6 +107,7 @@ class AboutPage extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
