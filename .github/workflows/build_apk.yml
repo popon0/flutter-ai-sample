@@ -46,3 +46,24 @@ jobs:
             -F "document=@${APK_PATH}" \
             -F "caption=APK debug (arm64) dari branch: ${BRANCH} (${SHORT_SHA})" \
             "https://api.telegram.org/bot${TOKEN}/sendDocument"
+
+      - name: Notify bot APK ready
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          # task_id = 8 karakter pertama setelah "task/" di nama branch
+          TASK_ID=$(echo "$BRANCH" | sed 's|^task/||' | cut -c1-8)
+          # Dapatkan PR number dari branch ini
+          PR_NUMBER=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number' 2>/dev/null || echo "")
+          echo "Branch: $BRANCH | Task ID: $TASK_ID | PR: $PR_NUMBER"
+          if [ -n "$TASK_ID" ] && [ -n "$PR_NUMBER" ] && [ -n "$WEBHOOK_URL" ]; then
+            curl -sf -X POST "${WEBHOOK_URL}/apk-ready" \
+              -H "Content-Type: application/json" \
+              -d "{\"task_id\": \"$TASK_ID\", \"pr_number\": $PR_NUMBER, \"branch\": \"$BRANCH\"}" \
+              && echo "Webhook OK" || echo "Webhook gagal (non-fatal)"
+          else
+            echo "Skip webhook: TASK_ID=$TASK_ID PR_NUMBER=$PR_NUMBER WEBHOOK_URL set=$([ -n "$WEBHOOK_URL" ] && echo yes || echo no)"
+          fi
