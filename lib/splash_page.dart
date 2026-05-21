@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'main.dart';
+import 'home_page.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -40,8 +40,7 @@ class _SplashPageState extends State<SplashPage>
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, animation, __) =>
-            const MyHomePage(title: 'Flutter Demo Home Page'),
+        pageBuilder: (_, animation, __) => const HomePage(),
         transitionsBuilder: (_, animation, __, child) => FadeTransition(
           opacity: animation,
           child: child,
@@ -71,14 +70,22 @@ class _SplashPageState extends State<SplashPage>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.smart_toy_outlined,
-                  size: 96,
-                  color: colorScheme.onPrimary,
+                Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.account_balance,
+                    size: 52,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Flutter Demo',
+                  'Banking Monitor',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         color: colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -87,10 +94,10 @@ class _SplashPageState extends State<SplashPage>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Powered by AI',
+                  'Kelola keuangan Anda dengan aman',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onPrimary.withValues(alpha: 0.75),
-                        letterSpacing: 0.8,
+                        letterSpacing: 0.5,
                       ),
                 ),
                 const SizedBox(height: 48),
