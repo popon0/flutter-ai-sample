@@ -32,6 +32,35 @@ jobs:
       - name: Build APK debug (split per ABI)
         run: flutter build apk --debug --split-per-abi
 
+      - name: Capture build error
+        if: failure()
+        run: |
+          flutter build apk --debug --split-per-abi 2>&1 | tail -50 > /tmp/build_error.log || true
+
+      - name: Notify bot build failed
+        if: failure()
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          TASK_ID=$(echo "$BRANCH" | sed 's|^task/||' | cut -c1-8)
+          PR_NUMBER=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number' 2>/dev/null || echo "")
+          PR_NUMBER_JSON=$([ -n "$PR_NUMBER" ] && echo "$PR_NUMBER" || echo "null")
+          ERROR_LOG=$(cat /tmp/build_error.log 2>/dev/null || echo "Build failed - check GitHub Actions logs")
+
+          if [ -n "$WEBHOOK_URL" ]; then
+            curl -sf -X POST "${WEBHOOK_URL}/build-failed" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"task_id\": \"$TASK_ID\",
+                \"pr_number\": $PR_NUMBER_JSON,
+                \"branch\": \"$BRANCH\",
+                \"error\": $(echo "$ERROR_LOG" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'),
+                \"retry_count\": 0
+              }" || echo "Webhook failed (non-fatal)"
+          fi
+
       - name: Send APK to Telegram
         if: success()
         env:
