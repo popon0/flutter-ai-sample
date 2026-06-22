@@ -63,7 +63,8 @@ class _SplashPageState extends State<SplashPage>
 
     return Scaffold(
       backgroundColor: colorScheme.primary,
-      body: Center(
+      body: SafeArea(
+        child: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
           child: ScaleTransition(
